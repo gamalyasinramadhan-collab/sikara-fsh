@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIKARA - Sistem Kelola & Reservasi Ruangan</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter & FontAwesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white border border-slate-200/90 flex items-center justify-center p-1 shadow-sm overflow-hidden shrink-0">
+                    <img src="{{ url_for('static', filename='images/rooms/logo-uinsgd.png') }}"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                         alt="Logo UIN SGD Bandung"
+                         class="w-full h-full object-contain">
+                    <!-- Fallback ikon jika file logo belum ada -->
+                    <span class="hidden w-full h-full rounded-lg bg-emerald-600 text-white items-center justify-center text-base">
+                        <i class="fa-solid fa-building-columns"></i>
+                    </span>
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-900 text-base leading-tight">SIKARA</h1>
+                    <p class="text-xs text-slate-500">Fakultas Syariah & Hukum</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="/admin/login" class="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-all">
+                    <i class="fa-solid fa-lock text-slate-500"></i> Portal Admin
+                </a>
+            </div>
+        </div>
+    </header>
+
+  <!-- Hero Banner Section -->
+    <section class="relative bg-slate-950 text-white py-14 px-4 sm:px-6 lg:px-8 overflow-hidden">
+        <!-- Foto Background Hero -->
+        <img src="{{ url_for('static', filename='images/rooms/hero-fsh.jpg') }}"
+             onerror="this.style.display='none';"
+             alt="Gedung Fakultas Syariah & Hukum UIN SGD Bandung"
+             class="absolute inset-0 w-full h-full object-cover object-center opacity-55">
+
+        <!-- Lapisan Gradien Gelap Emerald agar Teks Tetap Kontras -->
+        <div class="absolute inset-0 bg-gradient-to-br from-slate-950/75 via-emerald-950/65 to-slate-950/75"></div>
+
+        <!-- Pola Titik Halus -->
+        <div class="absolute inset-0 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:16px_16px] opacity-10"></div>
+
+        <div class="max-w-7xl mx-auto relative z-10 text-center">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-4">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Sistem Informasi Layanan Kampus
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">Sistem Kelola & Reservasi Ruangan</h2>
+            <p class="max-w-2xl mx-auto text-slate-200 text-sm sm:text-base mb-8 leading-relaxed">
+                Layanan digital terpadu untuk pengelolaan dan peminjaman ruangan serta fasilitas kegiatan civitas akademika Fakultas Syariah & Hukum Universitas Islam Negeri Sunan Gunung Djati Bandung.
+            </p>
+
+            <!-- Stat Bar -->
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3 max-w-2xl mx-auto bg-white/5 backdrop-blur-md p-3 rounded-2xl border border-white/10 text-left">
+                <div class="p-3 border-r border-white/10">
+                    <p class="text-xs text-slate-400">Total Fasilitas</p>
+                    <p class="text-lg font-bold text-emerald-400">11 Ruangan</p>
+                </div>
+                <div class="p-3 border-r border-white/10">
+                    <p class="text-xs text-slate-400">Proses Verifikasi</p>
+                    <p class="text-lg font-bold text-emerald-400">One-Gate System</p>
+                </div>
+                <div class="p-3 col-span-2 md:col-span-1">
+                    <p class="text-xs text-slate-400">Format Lampiran</p>
+                    <p class="text-lg font-bold text-emerald-400">E-Surat (PDF)</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content: Catalog Ruangan -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-grow w-full">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h3 class="text-lg font-bold text-slate-900">Daftar Ruangan Tersedia</h3>
+                <p class="text-xs text-slate-500">Pilih ruangan untuk melihat jadwal terisi dan mengajukan peminjaman</p>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for room in rooms %}
+            <div class="group relative rounded-2xl border border-slate-800/40 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden min-h-[340px] bg-slate-900 text-white">
+
+                <!-- FOTO BACKGROUND KARTU RUANGAN -->
+                <img src="/static/images/rooms/{{ room.id }}.jpg"
+                     onerror="this.onerror=null; this.src='/static/images/rooms/default-room.jpg';"
+                     alt="Foto {{ room.name }}"
+                     class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+
+                <!-- LAPISAN GELAP (OVERLAY) agar teks putih tetap terbaca -->
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-900/85 to-slate-950/50"></div>
+
+                <!-- KONTEN UTAMA KARTU (Z-INDEX 10 AGAR DI ATAS FOTO) -->
+                <div class="relative z-10 p-6 flex-grow flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-white/15 text-white backdrop-blur-sm border border-white/15">
+                                <i class="fa-solid fa-layer-group text-[10px] text-emerald-300"></i> {{ room.category }}
+                            </span>
+                            <span class="text-[11px] font-medium text-emerald-300 bg-emerald-950/70 border border-emerald-400/30 px-2.5 py-0.5 rounded-full flex items-center gap-1.5 backdrop-blur-sm">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Siap Dipinjam
+                            </span>
+                        </div>
+
+                        <h4 class="text-xl font-bold text-white group-hover:text-emerald-300 transition-colors mb-2">
+                            {{ room.name }}
+                        </h4>
+
+                        <p class="text-xs text-slate-200/90 leading-relaxed mb-4">
+                            {% if room.id == 'aula' %}
+                                Ruang serbaguna berkapasitas besar untuk seminar nasional, kuliah umum, yudisium, dan acara kemahasiswaan Fakultas Syariah & Hukum UIN SGD.
+                            {% elif room.id == 'meeting-room' %}
+                                Ruang rapat representatif untuk koordinasi pimpinan, diskusi dosen, sidang panitia, serta pertemuan internal fakultas.
+                            {% elif room.id == 'minibank-1' %}
+                                Laboratorium praktikum Mini Bank 1 untuk simulasi layanan teller, customer service, dan operasional perbankan syariah.
+                            {% elif room.id == 'minibank-2' %}
+                                Laboratorium praktikum Mini Bank 2 untuk latihan transaksi keuangan syariah, pembukuan, dan simulasi pembiayaan.
+                            {% elif room.id == 'minibank-3' %}
+                                Laboratorium praktikum Mini Bank 3 untuk praktik manajemen kas, pelayanan nasabah, dan kegiatan laboratorium keuangan.
+                            {% elif room.id == 'mootcourt-1' %}
+                                Ruang sidang peradilan semu (Moot Court 1) untuk praktik beracara, simulasi persidangan, dan latihan peran majelis hakim.
+                            {% elif room.id == 'mootcourt-2' %}
+                                Ruang sidang peradilan semu (Moot Court 2) untuk simulasi perkara perdata/pidana dan praktik litigasi mahasiswa hukum.
+                            {% elif room.id == 'mootcourt-3' %}
+                                Ruang sidang peradilan semu (Moot Court 3) untuk praktik peradilan agama, mediasi, dan simulasi persidangan fakultas.
+                            {% elif room.id == 'mootcourt-4' %}
+                                Ruang sidang peradilan semu (Moot Court 4) untuk pembekalan praktik beracara, diskusi kasus, dan simulasi sidang.
+                            {% elif room.id == 'mootcourt-5' %}
+                                Ruang sidang peradilan semu (Moot Court 5) untuk latihan persidangan, kompetisi peradilan semu, dan kegiatan praktikum.
+                            {% elif room.id in ['podcast-studio', 'podcast'] %}
+                                Studio podcast dan konten audio-visual untuk perekaman diskusi hukum, edukasi publik, serta publikasi kreatif civitas akademika.
+                            {% else %}
+                                Fasilitas penunjang kegiatan akademik, diskusi, dan agenda kemahasiswaan di lingkungan Fakultas Syariah & Hukum.
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-4 text-xs text-slate-300 pt-3 border-t border-white/15">
+                        <span class="flex items-center gap-1.5"><i class="fa-regular fa-file-pdf text-emerald-300"></i> Wajib Surat</span>
+                        <span class="flex items-center gap-1.5"><i class="fa-regular fa-clock text-emerald-300"></i> Cek Jadwal</span>
+                    </div>
+                </div>
+
+                <!-- FOOTER KARTU -->
+                <div class="relative z-10 px-6 py-4 bg-slate-950/80 backdrop-blur-sm border-t border-white/10 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-300">ID: {{ room.id }}</span>
+                    <a href="/book/{{ room.id }}" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl shadow-md transition-all">
+                        Pilih & Pinjam <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 text-slate-500 py-6 text-center text-xs">
+        <p>&copy; 2026 Fakultas Syariah & Hukum. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

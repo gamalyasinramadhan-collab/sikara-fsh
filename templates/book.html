@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Peminjaman - {{ room.name }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style> body { font-family: 'Inter', sans-serif; } </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen py-8 px-4 sm:px-6">
+
+    <div class="max-w-5xl mx-auto space-y-6">
+        <!-- Navigation Back -->
+        <a href="/" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-emerald-600 transition-colors">
+            <i class="fa-solid fa-arrow-left"></i> Kembali ke Daftar Ruangan
+        </a>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="p-4 rounded-xl text-sm font-medium flex items-center gap-3 shadow-sm
+                        {% if category == 'danger' %} bg-rose-50 text-rose-700 border border-rose-200 
+                        {% else %} bg-emerald-50 text-emerald-800 border border-emerald-200 {% endif %}">
+                        <i class="fa-solid {% if category == 'danger' %}fa-triangle-exclamation{% else %}fa-circle-check{% endif %} text-lg"></i>
+                        <div>{{ message }}</div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Header Section dengan Preview Foto Ruangan -->
+<div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+        {% set img_name = 'podcast-studio' if room.id == 'podcast' else room.id %}
+        <div class="w-full sm:w-44 h-28 rounded-xl overflow-hidden bg-slate-900 border border-slate-200 shrink-0 relative">
+            <img src="{{ url_for('static', filename='images/rooms/' ~ img_name ~ '.jpg') }}"
+                 onerror="if (!this.dataset.fallback) { this.dataset.fallback='1'; this.src='{{ url_for('static', filename='images/rooms/podcast.jpg') }}'; } else { this.style.display='none'; }"
+                 alt="Foto {{ room.name }}"
+                 class="w-full h-full object-cover">
+        </div>
+
+        <div>
+            <span class="px-2.5 py-1 text-xs font-semibold bg-emerald-50 text-emerald-700 rounded-md border border-emerald-200/60">{{ room.category }}</span>
+            <h1 class="text-2xl font-bold text-slate-900 mt-2">Form Peminjaman: {{ room.name }}</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Lengkapi informasi organisasi dan upload dokumen resmi untuk pengajuan.</p>
+        </div>
+    </div>
+
+    <div class="bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200/60 text-left md:text-right shrink-0">
+        <span class="text-[11px] text-slate-400 block font-medium">Status Ruangan</span>
+        <span class="text-xs font-bold text-emerald-600 flex items-center md:justify-end gap-1.5 mt-0.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Terbuka Untuk Pengajuan
+        </span>
+    </div>
+</div>
+
+        <div class="grid lg:grid-cols-12 gap-8">
+            <!-- Sidebar Left: Jadwal Terisi / Timeline (4 Cols) -->
+            <div class="lg:col-span-5 space-y-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                        <h2 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                            <i class="fa-regular fa-calendar-days text-emerald-600"></i> Agenda Ruangan Terisi
+                        </h2>
+                        <span class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">{{ bookings|length }} Agenda</span>
+                    </div>
+
+                    <div class="space-y-3 max-h-[460px] overflow-y-auto pr-1">
+                        {% for b in bookings %}
+                        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/60 space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-bold text-slate-800"><i class="fa-regular fa-clock text-slate-400 mr-1"></i> {{ b.booking_date }}</span>
+                                <span class="px-2 py-0.5 text-[10px] rounded-full font-bold uppercase
+                                    {% if b.status == 'Approved' %} bg-emerald-100 text-emerald-800 
+                                    {% else %} bg-amber-100 text-amber-800 {% endif %}">
+                                    {{ b.status }}
+                                </span>
+                            </div>
+                            <div class="text-xs text-slate-600">
+                                <p class="font-medium text-slate-900">{{ b.organization }}</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Waktu: {{ b.start_time }} - {{ b.end_time }} WIB</p>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-8 text-slate-400">
+                            <i class="fa-regular fa-calendar-check text-3xl mb-2 text-slate-300"></i>
+                            <p class="text-xs">Belum ada agenda terisi di ruangan ini.</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Right: Input Form (7 Cols) -->
+            <div class="lg:col-span-7">
+                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <h2 class="text-base font-bold text-slate-900 mb-6 pb-2 border-b border-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-pen-to-square text-emerald-600"></i> Isi Data Pengajuan
+                    </h2>
+
+                    <form action="" method="POST" enctype="multipart/form-data" class="space-y-5">
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Pemohon</label>
+                                <input type="text" name="borrower_name" placeholder="Nama lengkap Anda" required 
+                                    class="w-full text-xs bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 rounded-xl p-3 transition-all outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Organisasi / Ormawa</label>
+                                <input type="text" name="organization" placeholder="Contoh: DEMA / SEMA / Umum" required 
+                                    class="w-full text-xs bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 rounded-xl p-3 transition-all outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                Alamat Email Aktif
+                            </label>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-3 text-xs text-slate-400">
+                                    <i class="fa-solid fa-envelope"></i>
+                                </span>
+
+                                <input
+                                    type="email"
+                                    name="email"
+                                    placeholder="nama@gmail.com"
+                                    required
+                                    class="w-full text-xs bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 rounded-xl p-3 pl-10 transition-all outline-none">
+                            </div>
+
+                            <span class="text-[10px] text-slate-400 mt-1 block">
+                                Notifikasi status peminjaman akan dikirimkan ke email ini.
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Usulan</label>
+                                <input type="date" name="booking_date" required 
+                                    class="w-full text-xs bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 rounded-xl p-2.5 transition-all outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Waktu Mulai</label>
+                                <input type="time" name="start_time" required 
+                                    class="w-full text-xs bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 rounded-xl p-2.5 transition-all outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Waktu Selesai</label>
+                                <input type="time" name="end_time" required 
+                                    class="w-full text-xs bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 rounded-xl p-2.5 transition-all outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Keperluan Agenda</label>
+                            <textarea name="purpose" rows="3" placeholder="Jelaskan secara singkat agenda kegiatan yang akan dilaksanakan..." required 
+                                class="w-full text-xs bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 rounded-xl p-3 transition-all outline-none"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Lampiran Surat Peminjaman (PDF)</label>
+                            <div class="border-2 border-dashed border-slate-200 hover:border-emerald-500 rounded-2xl p-4 text-center bg-slate-50/50 hover:bg-emerald-50/30 transition-all cursor-pointer">
+                                <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-400 mb-1"></i>
+                                <input type="file" name="pdf_file" accept=".pdf" required class="w-full text-xs text-slate-500 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer">
+                                <span class="text-[10px] text-slate-400 block mt-1">Format wajib PDF (Maksimal 2MB)</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-emerald-600/20 transition-all text-xs flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i> Kirim Permohonan Peminjaman
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
