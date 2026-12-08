@@ -116,7 +116,7 @@
                     <thead>
                         <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                             <th class="p-4">Ruangan</th>
-                            <th class="p-4">Pemohon & Whatsapp</th>
+                            <th class="p-4">Pemohon & Gmail</th>
                             <th class="p-4">Jadwal Usulan</th>
                             <th class="p-4">Berkas Surat</th>
                             <th class="p-4">Status Saat Ini</th>
@@ -128,27 +128,34 @@
                         <tr class="hover:bg-slate-50/50 transition-colors">
 
                             <!-- Ruangan -->
-<td class="p-4">
-    {% set img_name = 'podcast-studio' if r.room_id == 'podcast' else r.room_id %}
-    <div class="flex items-center gap-3">
-        <img src="{{ url_for('static', filename='images/rooms/' ~ img_name ~ '.jpg') }}"
-             onerror="if (!this.dataset.fallback) { this.dataset.fallback='1'; this.src='{{ url_for('static', filename='images/rooms/podcast.jpg') }}'; } else { this.style.display='none'; }"
-             alt="Foto {{ r.room_name }}"
-             class="w-11 h-11 rounded-lg object-cover border border-slate-200 bg-slate-900 shrink-0">
-        <div>
-            <span class="font-bold text-slate-900 block text-sm">{{ r.room_name }}</span>
-            <span class="text-[10px] text-slate-400 font-mono">ID: {{ r.room_id }}</span>
-        </div>
-    </div>
-</td>
+                            <td class="p-4">
+                                {% set img_name = 'podcast-studio' if r.room_id == 'podcast' else r.room_id %}
+                                <div class="flex items-center gap-3">
+                                    <img src="{{ url_for('static', filename='images/rooms/' ~ img_name ~ '.jpg') }}"
+                                         onerror="if (!this.dataset.fallback) { this.dataset.fallback='1'; this.src='{{ url_for('static', filename='images/rooms/podcast.jpg') }}'; } else { this.style.display='none'; }"
+                                         alt="Foto {{ r.room_name }}"
+                                         class="w-11 h-11 rounded-lg object-cover border border-slate-200 bg-slate-900 shrink-0">
+                                    <div>
+                                        <span class="font-bold text-slate-900 block text-sm">{{ r.room_name }}</span>
+                                        <span class="text-[10px] text-slate-400 font-mono">ID: {{ r.room_id }}</span>
+                                    </div>
+                                </div>
+                            </td>
 
-                            <!-- Pemohon & WA -->
+                            <!-- Pemohon & Gmail -->
                             <td class="p-4">
                                 <div class="font-bold text-slate-800">{{ r.borrower_name }}</div>
                                 <div class="text-[11px] text-slate-500 font-medium">{{ r.organization }}</div>
-                                <a href="https://wa.me/{{ r.whatsapp }}" target="_blank" class="inline-flex items-center gap-1 text-[10px] text-emerald-600 hover:underline mt-1">
-                                    <i class="fa-brands fa-whatsapp"></i> {{ r.whatsapp }}
-                                </a>
+                                {% if r.email %}
+                                    <a href="mailto:{{ r.email }}?subject={{ ('Konfirmasi Peminjaman Ruangan - ' ~ r.room_name) | urlencode }}"
+                                       class="inline-flex items-center gap-1 text-[10px] text-emerald-600 hover:underline mt-1 break-all">
+                                        <i class="fa-solid fa-envelope"></i> {{ r.email }}
+                                    </a>
+                                {% else %}
+                                    <span class="inline-flex items-center gap-1 text-[10px] text-slate-400 mt-1">
+                                        <i class="fa-solid fa-envelope"></i> -
+                                    </span>
+                                {% endif %}
                             </td>
 
                             <!-- Jadwal -->
